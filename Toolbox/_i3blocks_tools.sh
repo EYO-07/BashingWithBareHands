@@ -36,6 +36,7 @@ function __i3blocks_get_nvidia_gpu {
     )"
     [[ -z "$temp" ]] && { __i3blocks_echo_yellow "GPU: N/A"; return 0; }
     local text="GPU ${temp}°C ${usage}% fan:${fan}%"
+    temp="${temp%%.*}" # strip decimal
     if   (( temp >= crit )); then __i3blocks_echo_red    "$text"
     elif (( temp >= warn )); then __i3blocks_echo_yellow "$text"
     else                          __i3blocks_echo        "$text"
@@ -156,7 +157,8 @@ function __i3blocks_get_audio {
         mute=$(pamixer --get-mute 2>/dev/null)
         [[ "$mute" == "true" ]] && { __i3blocks_echo_yellow "Muted"; return 0; }
     elif command -v amixer &>/dev/null; then
-        vol=$(amixer get Master 2>/dev/null | grep -oE '[0-9]+%' | head -1 | tr -d '%')
+        #vol=$(amixer get Master 2>/dev/null | grep -oE '[0-9]+%' | head -1 | tr -d '%')
+        vol=$(amixer -D pulse get Master 2>/dev/null | grep -oE '[0-9]+%' | head -1 | tr -d '%')   
         local stat=$(amixer get Master 2>/dev/null | grep -oE '\[(off|on)\]' | head -1)
         [[ "$stat" == "[off]" ]] && { __i3blocks_echo_yellow "Muted"; return 0; }
     fi
